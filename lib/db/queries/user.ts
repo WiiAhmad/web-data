@@ -41,7 +41,7 @@ export async function getUser() {
   return user[0];
 };
 
-export const getUserByEmail = async (email: string) => {
+export async function getUserByEmail(email: string) {
   return await db
     .select()
     .from(users)
@@ -49,7 +49,7 @@ export const getUserByEmail = async (email: string) => {
     .limit(1);
 };
 
-export const getUserByUsername = async (username: string) => {
+export async function getUserByUsername(username: string) {
   return await db
     .select()
     .from(users)
@@ -57,24 +57,24 @@ export const getUserByUsername = async (username: string) => {
     .limit(1);
 };
 
-export const getUserByName = async (name: string) => {
+export async function getUserByName(name: string) {
   return await db
     .select()
     .from(users)
     .where(and(eq(users.name, name), isNull(users.deletedAt)));
 }
 
-export const listUsers = async () => {
+export async function listUsers() {
   return await db
     .select()
     .from(users)
     .where(isNull(users.deletedAt));
 };
 
-export const updateUser = async (
+export async function updateUser(
   id: number,
   data: Partial<Omit<NewUser, 'createdAt' | 'deletedAt'>>
-) => {
+) {
   return await db
     .update(users)
     .set({ ...data, updatedAt: new Date() })
@@ -82,7 +82,7 @@ export const updateUser = async (
     .returning();
 };
 
-export const deleteUser = async (id: number) => {
+export async function deleteUser(id: number) {
   return await db
     .update(users)
     .set({ deletedAt: new Date() })
@@ -90,7 +90,7 @@ export const deleteUser = async (id: number) => {
 };
 
 // Role Management
-export const updateUserRole = async (id: number, role: string) => {
+export async function updateUserRole(id: number, role: string) {
   return await db
     .update(users)
     .set({ role, updatedAt: new Date() })
@@ -98,37 +98,37 @@ export const updateUserRole = async (id: number, role: string) => {
     .returning();
 };
 
-export const getUsersByRole = async (role: string) => {
+export async function getUsersByRole(role: string) {
   return await db
     .select()
     .from(users)
     .where(and(eq(users.role, role), isNull(users.deletedAt)));
 };
 
-export const newActivityLog = async (
+export async function newActivityLog(
   userId: number,
   action: string,
-) => {
+) {
   return await db.insert(activityLogs).values({
     userId,
     action,
   });
 };  
 
-export const getActivityLogsByUser = async (userId: number) => {
+export async function getActivityLogsByUser(userId: number) {
   return await db
     .select()
     .from(activityLogs)
     .where(eq(activityLogs.userId, userId));
 };
 
-export const getAllActivityLogs = async () => {
+export async function getAllActivityLogs() {
   return await db
     .select()
     .from(activityLogs);
 };
 
-export const newSession = async (data: {
+export async function newSession(data: {
     id: string;
     expiresAt: Date;
     token: string;
@@ -137,6 +137,6 @@ export const newSession = async (data: {
     ipAddress: string;
     userAgent: string;
     userId: number;
-}) => {
-  return await db.insert(session).values({ ...data, userId: data.userId });
+}) {
+  return await db.insert(session).values(data);
 };

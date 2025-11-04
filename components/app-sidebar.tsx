@@ -36,14 +36,14 @@ const data = {
   },
   navMain: [
     {
-      title: "Playground",
+      title: "Data Management",
       url: "#",
       icon: SquareTerminal,
       isActive: true,
       items: [
         {
-          title: "History",
-          url: "/dashboard/history",
+          title: "Persons",
+          url: "/dashboard/persons",
         },
         {
           title: "Starred",

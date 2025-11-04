@@ -1,3 +1,5 @@
+"use client";
+
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import {
@@ -15,10 +17,18 @@ import {
   FieldSeparator,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { useActionState } from 'react';
+import { ActionState } from '@/lib/auth/middleware';
+import { SignIn, SignUp } from '@/app/(auth)/action';
+
 
 export default function AuthPage({ mode = 'signin' }: { mode: 'signin' | 'signup' }) {
-  const isSignIn = mode === 'signin'
-  
+  const isSignIn = mode === 'signin';
+  const [state, formAction, pending] = useActionState<ActionState, FormData>(
+    mode === 'signin' ? SignIn : SignUp,
+    {error: ''}
+  );
+
   return (
     <div className={cn("min-h-screen flex items-center justify-center p-4")}>
       <div className="w-full max-w-md">
@@ -35,19 +45,27 @@ export default function AuthPage({ mode = 'signin' }: { mode: 'signin' | 'signup
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form>
+          <form action={formAction}>
             <FieldGroup>
               {!isSignIn && (
-                <Field>
-                  <FieldLabel htmlFor="name">Full Name</FieldLabel>
-                  <Input id="name" type="text" placeholder="John Doe" required />
-                </Field>
+                <>
+                  <Field>
+                    <FieldLabel htmlFor="username">Username</FieldLabel>
+                    <Input id="username" name="username" type="text" placeholder="johndoe" required />
+                    <FieldDescription>Choose a unique username (3-50 characters)</FieldDescription>
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="name">Full Name</FieldLabel>
+                    <Input id="name" name="name" type="text" placeholder="John Doe" required />
+                  </Field>
+                </>
               )}
               
               <Field>
                 <FieldLabel htmlFor="email">Email</FieldLabel>
                 <Input
                   id="email"
+                  name="email"
                   type="email"
                   placeholder="m@example.com"
                   required
@@ -56,41 +74,50 @@ export default function AuthPage({ mode = 'signin' }: { mode: 'signin' | 'signup
               
               <Field>
                 {isSignIn ? (
-                  <div className="flex items-center">
-                    <FieldLabel htmlFor="password">Password</FieldLabel>
-                    <a
-                      href="#"
-                      className="ml-auto text-sm underline-offset-4 hover:underline"
-                    >
-                      Forgot your password?
-                    </a>
-                  </div>
-                ) : (
-                  <Field className="grid grid-cols-2 gap-4">
-                    <div>
+                  <>
+                    <div className="flex items-center">
                       <FieldLabel htmlFor="password">Password</FieldLabel>
-                      <Input id="password" type="password" required />
+                      <a
+                        href="#"
+                        className="ml-auto text-sm underline-offset-4 hover:underline"
+                      >
+                        Forgot your password?
+                      </a>
                     </div>
-                    <div>
-                      <FieldLabel htmlFor="confirm-password">
-                        Confirm Password
-                      </FieldLabel>
-                      <Input id="confirm-password" type="password" required />
-                    </div>
-                  </Field>
-                )}
-                {isSignIn ? (
-                  <Input id="password" type="password" required />
+                    <Input id="password" name="password" type="password" required />
+                  </>
                 ) : (
-                  <FieldDescription>
-                    Must be at least 8 characters long.
-                  </FieldDescription>
+                  <>
+                    <Field className="grid grid-cols-2 gap-4">
+                      <div>
+                        <FieldLabel htmlFor="password">Password</FieldLabel>
+                        <Input id="password" name="password" type="password" required />
+                      </div>
+                      <div>
+                        <FieldLabel htmlFor="confirm-password">
+                          Confirm Password
+                        </FieldLabel>
+                        <Input id="confirm-password" name="confirmPassword" type="password" required />
+                      </div>
+                    </Field>
+                    <FieldDescription>
+                      Must be at least 8 characters long.
+                    </FieldDescription>
+                  </>
                 )}
               </Field>
               
+              {state.error && (
+                <Field>
+                  <FieldDescription className="text-red-600">
+                    {state.error}
+                  </FieldDescription>
+                </Field>
+              )}
+              
               <Field>
-                <Button type="submit">
-                  {isSignIn ? 'Login' : 'Create Account'}
+                <Button type="submit" disabled={pending}>
+                  {pending ? 'Processing...' : (isSignIn ? 'Login' : 'Create Account')}
                 </Button>
                 <FieldDescription className="text-center">
                   {isSignIn ? (

@@ -27,7 +27,7 @@ export default function RootLayout({
     <html
       className="light"
       style={{ colorScheme: "light" }}
-    >
+    suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
